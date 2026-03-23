@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnQue - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+    <div class="top-nav">
+        <i class="fas fa-user-circle user-icon" onclick="toggleMenu()"></i>
+        <div class="welcome-text">
+            <h2 id="welcome-name">Xush kelibsiz!</h2>
+            <p id="location-info"><i class="fas fa-map-marker-alt"></i> Hudud: yuklanmoqda...</p>
+        </div>
+    </div>
+
+    <div class="banner-container">
+        <div class="banner-img"></div>
+        <div class="cards-overlay">
+            <div class="panel-card" onclick="window.location.href='booking.html'">
+                <i class="fas fa-calendar-check"></i>
+                <h3>Navbat olish</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="back-btn" onclick="toggleMenu()"><i class="fas fa-arrow-left"></i></div>
+            <h3 style="margin: 0; color: #1a73e8;">Menyu</h3>
+        </div>
+        
+        <div class="sidebar-content">
+            <a href="#" class="menu-item" onclick="openInfo()">
+                <i class="fas fa-user-shield"></i> Mening profilim
+            </a>
+            <a href="#" class="menu-item"><i class="fas fa-history"></i> Navbatlar tarixi</a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="logout-btn" onclick="window.location.href='../index.html'">
+                <i class="fas fa-sign-out-alt"></i> Hisobdan chiqish
+            </div>
+        </div>
+    </div>
+
+    <div id="infoModal" class="modal-overlay">
+        <div class="modal-card">
+            <i class="fas fa-times close-x" onclick="closeInfo()"></i>
+            <div class="modal-header">
+                <i class="fas fa-user-circle"></i>
+                <h3 id="modal-user-name">Foydalanuvchi</h3>
+            </div>
+
+            <div class="modal-body">
+                <p><strong>Foydalanuvchi:</strong> <span id="view-full-name">Yuklanmoqda...</span></p>
+                <p><strong>Hudud:</strong> <span id="modal-region">Noma'lum</span></p>
+                
+                <button class="modal-btn" onclick="closeInfo()">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-info">
+            <div><i class="fas fa-phone-alt"></i> +998917627808</div>
+            <div><i class="fab fa-telegram-plane"></i> @defanco</div>
+        </div>
+        <div style="font-weight: bold;">Hasanboy Qodirov</div>
+    </div>
+
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>

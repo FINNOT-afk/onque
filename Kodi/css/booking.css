@@ -1,0 +1,396 @@
+/* 1. ASOSIY RANG VA O'ZGARUVCHILAR */
+:root {
+    --blue: #1a73e8;
+    --dark: #333;
+    --gray: #666;
+    --light: #f0f2f5;
+    --white: #ffffff;
+    --border: #edf0f5;
+    --red-glow: rgba(255, 0, 0, 0.6);
+}
+
+/* 2. UMUMIY SAHIFA VA FON (image_1.png dagi kabi) */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Yuqoridan pastga so'nib boruvchi tibbiy fon effekti */
+.medical-bg {
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 1) 90%), 
+                url('/foto/booking.JPG'); /* O'zingizdagi rasm yo'li */
+    background-size: cover;
+    background-position: center top;
+    background-attachment: fixed;
+}
+
+.main-wrapper {
+    flex: 1; /* Footerni pastga itarish uchun */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 100px 20px 40px 20px; /* Yuqoridan joy tashlaymiz */
+}
+
+/* 3. MARKAZIY KARTA (BOOKING CARD) */
+.booking-content {
+    background: var(--white);
+    padding: 35px;
+    width: 100%;
+    max-width: 500px;
+    border-radius: 25px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+    animation: slideIn 0.4s ease-out;
+    position: relative;
+    z-index: 10;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+    color: var(--blue);
+    margin-bottom: 25px;
+    text-align: center;
+    font-size: 24px;
+}
+
+/* 4. ELEMENTLAR (SELECT, INPUT, BUTTON) */
+.step-group {
+    margin-bottom: 20px;
+}
+
+.step-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray);
+    margin-bottom: 8px;
+}
+
+.step-group select, 
+.step-group input {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 16px;
+    outline: none;
+    transition: 0.3s;
+    background-color: #fcfdfe;
+    box-sizing: border-box;
+}
+
+.step-group select:focus, 
+.step-group input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.1);
+}
+
+.btn-generate {
+    background: linear-gradient(135deg, var(--blue), #1557b0);
+    color: white;
+    border: none;
+    padding: 16px;
+    width: 100%;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-generate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(26, 115, 232, 0.3);
+}
+
+/* 5. NATIJA (QR VA NAVBAT RAQAMI) */
+#queue-result {
+    margin-top: 30px;
+    padding: 25px;
+    background: #fff;
+    border: 3px solid #ff4d4d;
+    border-radius: 20px;
+    text-align: center;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 0 25px var(--red-glow); 
+    animation: pulseGlow 2s infinite;
+}
+
+@keyframes pulseGlow {
+    0% { box-shadow: 0 0 15px rgba(255, 0, 0, 0.4); }
+    50% { box-shadow: 0 0 30px rgba(255, 0, 0, 0.7); }
+    100% { box-shadow: 0 0 15px rgba(255, 0, 0, 0.4); }
+}
+
+#q-num {
+    color: #ff4d4d;
+    font-size: 54px;
+    font-weight: 800;
+    text-shadow: 0 2px 10px rgba(255, 77, 77, 0.3);
+}
+
+/* 6. ORQAGA QAYTISH TUGMASI (Fixed) */
+.back-floating-btn {
+    position: fixed;
+    top: 25px;
+    left: 25px;
+    background: white;
+    color: var(--blue);
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: 0.3s;
+    z-index: 1000;
+    border: 1px solid var(--border);
+}
+
+.back-floating-btn:hover {
+    transform: translateX(-5px);
+    background: var(--blue);
+    color: white;
+}
+
+/* 7. PASTKI KO'K PANEL (image_0.png dagi kabi) */
+.footer-blue {
+    background-color: var(--blue);
+    color: white;
+    padding: 20px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+    z-index: 5;
+}
+
+.footer-left {
+    display: flex;
+    gap: 30px;
+}
+
+.footer-right {
+    font-weight: bold;
+}
+
+/* 8. MODAL XATOLIK */
+.error-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.error-card {
+    background: var(--white);
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    border: 2px solid #ff4d4d;
+    box-shadow: 0 0 30px var(--red-glow);
+    animation: modalPop 0.3s ease;
+}
+
+@keyframes modalPop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.error-close-btn {
+    background: #ff4d4d;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: bold;
+}
+
+/* 9. ADAPTIV DIZAYN (Mobile) */
+@media (max-width: 600px) {
+    .footer-blue {
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px;
+        text-align: center;
+    }
+    .back-floating-btn {
+        top: 15px;
+        left: 15px;
+        padding: 8px 15px;
+    }
+}
+/* =========================
+   📱 TABLET (<= 992px)
+========================= */
+@media (max-width: 992px) {
+
+    .main-wrapper {
+        padding: 80px 15px 30px 15px;
+    }
+
+    .booking-content {
+        max-width: 420px;
+        padding: 30px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+
+    #q-num {
+        font-size: 48px;
+    }
+
+    .footer-blue {
+        padding: 20px;
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .footer-left {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+
+/* =========================
+   📱 TELEFON (<= 768px)
+========================= */
+@media (max-width: 768px) {
+
+    .main-wrapper {
+        padding: 70px 10px 20px 10px;
+        align-items: flex-start;
+    }
+
+    .booking-content {
+        width: 100%;
+        padding: 25px 20px;
+        border-radius: 20px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    .step-group label {
+        font-size: 13px;
+    }
+
+    .step-group select,
+    .step-group input {
+        padding: 12px;
+        font-size: 15px;
+    }
+
+    .btn-generate {
+        padding: 14px;
+        font-size: 16px;
+    }
+
+    #queue-result {
+        padding: 20px;
+    }
+
+    #q-num {
+        font-size: 42px;
+    }
+
+    .back-floating-btn {
+        font-size: 14px;
+        padding: 8px 14px;
+    }
+}
+
+
+/* =========================
+   📱 KICHIK TELEFON (<= 480px)
+========================= */
+@media (max-width: 480px) {
+
+    .main-wrapper {
+        padding-top: 60px;
+    }
+
+    .booking-content {
+        padding: 20px 15px;
+        border-radius: 18px;
+    }
+
+    h2 {
+        font-size: 18px;
+    }
+
+    .step-group select,
+    .step-group input {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .btn-generate {
+        padding: 12px;
+        font-size: 15px;
+    }
+
+    #queue-result {
+        padding: 15px;
+    }
+
+    #q-num {
+        font-size: 36px;
+    }
+
+    .back-floating-btn {
+        top: 10px;
+        left: 10px;
+        font-size: 13px;
+    }
+
+    .footer-blue {
+        font-size: 14px;
+        padding: 15px 10px;
+    }
+}
+
+
+/* =========================
+   📱 JUDA KICHIK (<= 360px)
+========================= */
+@media (max-width: 360px) {
+
+    h2 {
+        font-size: 16px;
+    }
+
+    #q-num {
+        font-size: 30px;
+    }
+
+    .btn-generate {
+        font-size: 14px;
+    }
+}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - OnQue</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .admin-container { max-width: 600px; margin: 50px auto; padding: 20px; background: white; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .admin-section { margin-bottom: 30px; padding: 15px; border: 1px solid #eee; border-radius: 10px; }
+        h2 { color: #2c3e50; margin-bottom: 20px; text-align: center; }
+        label { font-weight: bold; display: block; margin-top: 10px; color: #34495e; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+        .btn-admin { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-admin:hover { background: #218838; }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <h2><i class="fas fa-user-shield"></i> Admin Boshqaruv Paneli</h2>
+
+        <div class="admin-section">
+            <h3>1. Yangi Tuman Qo'shish</h3>
+            
+            <label>Viloyatni tanlang:</label>
+            <select id="admin-region-select">
+                <option value="Toshkent shahri">Toshkent shahri</option>
+                <option value="Toshkent viloyati">Toshkent viloyati</option>
+                <option value="Namangan">Namangan</option>
+                <option value="Andijon">Andijon</option>
+                <option value="Farg'ona">Farg'ona</option>
+                <option value="Samarqand">Samarqand</option>
+                <option value="Buxoro">Buxoro</option>
+                <option value="Xorazm">Xorazm</option>
+                <option value="Navoiy">Navoiy</option>
+                <option value="Qashqadaryo">Qashqadaryo</option>
+                <option value="Surxondaryo">Surxondaryo</option>
+                <option value="Jizzax">Jizzax</option>
+                <option value="Sirdaryo">Sirdaryo</option>
+                <option value="Qoraqalpog'iston Respublikasi">Qoraqalpog'iston Respublikasi</option>
+            </select>
+
+            <label>Tuman nomi:</label>
+            <input type="text" id="admin-dist-name" placeholder="Tuman nomi (masalan: Chust)">
+            <button class="btn-admin" onclick="addDistrictToDB()">Tumanni Saqlash</button>
+        </div>
+
+        <div class="admin-section">
+            <h3>2. Yangi Klinika Qo'shish</h3>
+            
+            <label>Tuman (avval tuman qo'shgan bo'lishingiz kerak):</label>
+            <select id="admin-dist-select">
+                <option value="">Yuklanmoqda...</option>
+            </select>
+
+            <label>Klinika nomi:</label>
+            <input type="text" id="admin-hosp-name" placeholder="Klinika nomi (masalan: Shifo Nur)">
+            <button class="btn-admin" onclick="addHospitalToDB()" style="background: #007bff;">Klinikani Saqlash</button>
+        </div>
+        
+        <p style="text-align: center;"><a href="../index.html">Asosiy sahifaga qaytish</a></p>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>

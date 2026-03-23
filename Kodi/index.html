@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnQue - Tibbiy Xizmat</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="top-medical-banner"></div>
+
+    <div id="custom-alert" style="display: none;">
+        <i class="fas fa-exclamation-circle"></i>
+        <h3 id="alert-title">Eslatma!</h3>
+        <p id="alert-msg"></p>
+        <button onclick="closeAlert()">Tushunarli</button>
+    </div>
+
+    <div class="auth-container">
+        <h1 id="main-title">Tizimga kirish</h1>
+        
+        <div id="login-section" class="form-group active">
+            <label>Nickname</label>
+            <input type="text" id="l-nick" placeholder="Loginni kiriting">
+            
+            <label>Parol</label>
+            <div class="input-group">
+                <input type="password" id="l-pass" placeholder="Parolingizni kiriting">
+                <i class="fas fa-eye toggle-eye" onclick="togglePass('l-pass', this)"></i>
+            </div>
+
+            <button class="btn btn-blue" onclick="handleLogin()">
+                <i class="fas fa-sign-in-alt"></i> Kirish
+            </button>
+
+            <div class="divider"><span>Yoki</span></div>
+            
+            <button class="btn btn-oneid" onclick="handleOneID()">
+                <img src="https://id.egov.uz/img/logo_mini.png" alt="OneID"> 
+                OneID orqali kirish
+            </button>
+
+            <p class="switch-text">Akkauntingiz yo'qmi? <span onclick="toggleAuth('reg')">Ro'yxatdan o'tish</span></p>
+        </div>
+
+        <div id="reg-section" class="form-group" style="display: none;">
+            <label>Ism va Familiya</label>
+            <input type="text" id="r-name" placeholder="F.I.SH">
+
+            <div class="grid-row">
+                <div class="grid-col">
+                    <label>Viloyat</label>
+                    <select id="r-region" onchange="updateDistricts()">
+                        <option value="">Tanlang</option>
+                        <option value="Andijon">Andijon</option>
+                        <option value="Buxoro">Buxoro</option>
+                        <option value="Farg'ona">Farg'ona</option>
+                        <option value="Jizzax">Jizzax</option>
+                        <option value="Namangan">Namangan</option>
+                        <option value="Navoiy">Navoiy</option>
+                        <option value="Qashqadaryo">Qashqadaryo</option>
+                        <option value="Qoraqalpog'iston Respublikasi">Qoraqalpog'iston Respublikasi</option>
+                        <option value="Samarqand">Samarqand</option>
+                        <option value="Sirdaryo">Sirdaryo</option>
+                        <option value="Surxondaryo">Surxondaryo</option>
+                        <option value="Toshkent viloyati">Toshkent viloyati</option>
+                        <option value="Toshkent shahri">Toshkent shahri</option>
+                        <option value="Xorazm">Xorazm</option>
+                    </select>
+                </div>
+                <div class="grid-col">
+                    <label>Tuman</label>
+                    <select id="r-district">
+                        <option value="">Avval viloyatni tanlang</option>
+                    </select>
+                </div>
+            </div>
+
+            <label>Siz kimsiz?</label>
+            <select id="r-role">
+                <option value="patient">Bemor (Foydalanuvchi)</option>
+                <option value="doctor">Shifokor (Mutaxassis)</option>
+            </select>
+
+            <label>Nickname</label>
+            <input type="text" id="r-nick" placeholder="Login tanlang">
+
+            <div class="grid-row">
+                <div class="grid-col">
+                    <label>Parol</label>
+                    <div class="input-group">
+                        <input type="password" id="r-pass" placeholder="Parol">
+                        <i class="fas fa-eye toggle-eye" onclick="togglePass('r-pass', this)"></i>
+                    </div>
+                </div>
+                <div class="grid-col">
+                    <label>Tasdiqlash</label>
+                    <div class="input-group">
+                        <input type="password" id="r-pass2" placeholder="Qayta">
+                        <i class="fas fa-eye toggle-eye" onclick="togglePass('r-pass2', this)"></i>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-blue" onclick="handleRegister()">
+                <i class="fas fa-user-plus"></i> Ro'yxatdan o'tish
+            </button>
+
+            <div class="divider"><span>Yoki tezkor</span></div>
+
+            <button class="btn btn-oneid" onclick="handleOneID()">
+                <img src="https://id.egov.uz/img/logo_mini.png" alt="OneID"> 
+                OneID orqali ro'yxatdan o'tish
+            </button>
+
+            <p class="switch-text">Akkauntingiz bormi? <span onclick="toggleAuth('login')">Kirish</span></p>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>

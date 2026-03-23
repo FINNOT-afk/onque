@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navbat Olish - OnQue</title>
+    
+    <link rel="stylesheet" href="../css/booking.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="medical-bg">
+
+    <a href="dashboard.html" class="back-floating-btn" title="Orqaga qaytish">
+        <span class="back-icon">←</span>
+        <span class="back-text">Orqaga</span>
+    </a>
+
+    <div class="main-wrapper">
+        <div class="booking-content">
+            <h2>🏥 Shifokor ko'rigiga navbat</h2>
+            
+            <div class="step-group">
+                <label>Viloyatni tanlang:</label>
+                <select id="region-select" onchange="updateDistricts()">
+                    <option value="" selected disabled>Viloyatni tanlang</option>
+                    <option value="Andijon">Andijon</option>
+                    <option value="Namangan">Namangan</option>
+                    <option value="Navoiy">Navoiy</option>
+                    <option value="Toshkent shahri">Toshkent shahri</option>
+                    <option value="Qoraqalpog'iston">Qoraqalpog'iston</option>
+                </select>
+            </div>
+
+            <div class="step-group">
+                <label>Tumanni tanlang:</label>
+                <select id="district-select" disabled onchange="updateHospitals()">
+                    <option value="" selected disabled>Avval viloyatni tanlang</option>
+                </select>
+            </div>
+
+            <div class="step-group">
+                <label>Klinika yoki Kasalxona:</label>
+                <select id="hospital-select" disabled onchange="updateDepartments()">
+                    <option value="" selected disabled>Avval tumanni tanlang</option>
+                </select>
+            </div>
+
+            <div class="step-group">
+                <label>Tibbiy bo'limni tanlang:</label>
+                <select id="department-select" disabled>
+                    <option value="" selected disabled>Avval shifoxonani tanlang</option>
+                </select>
+            </div>
+
+            <div class="step-group">
+                <label>Kim uchun navbat olyapsiz?</label>
+                <select id="patient-type" onchange="toggleRelativeInput()">
+                    <option value="me">O'zimga</option>
+                    <option value="relative">Yaqin qarindoshimga</option>
+                </select>
+            </div>
+
+            <div class="step-group" id="relative-input-group" style="display:none;">
+                <label>Bemorning F.I.SH:</label>
+                <input type="text" id="relative-name" placeholder="Masalan: Aliyev Vali">
+            </div>
+
+            <button onclick="generateQueue()" class="btn-generate" id="submit-btn">Navbat olish</button>
+
+            <div id="queue-result" style="display:none; text-align: center; margin-top: 20px; border-top: 2px dashed #eee; padding-top: 20px;">
+                <h3 style="color: #2ecc71;">Muvaffaqiyatli!</h3>
+                <p>Sizning navbat raqamingiz:</p>
+                <div id="q-num" style="font-size: 40px; font-weight: bold; color: #1a73e8; margin: 10px 0;">#--</div>
+                
+                <div id="qrcode-container" style="display: flex; justify-content: center; margin: 15px 0;">
+                    <div id="qrcode"></div>
+                </div>
+                
+                <p style="font-size: 13px; color: #666;">Ushbu QR-kodni skrinshot qiling va shifokorga ko'rsating</p>
+                <button class="btn-generate" style="background: #666; margin-top: 10px;" onclick="window.location.href='dashboard.html'">Asosiy sahifa</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer-blue">
+        <div class="footer-left">
+            <span>📞 +998917627808</span>
+            <span>✈️ @defanco</span>
+        </div>
+        <div class="footer-right">
+            <span>Hasanboy Qodirov</span>
+        </div>
+    </footer>
+
+    <div id="error-modal" class="error-overlay" style="display: none;">
+        <div class="error-card">
+            <div class="error-icon">⚠️</div>
+            <h3>Diqqat!</h3>
+            <p id="error-text">Iltimos, barcha maydonlarni to'ldiring.</p>
+            <button onclick="closeError()" class="error-close-btn">Tushunarli</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="../js/booking.js"></script>
+</body>
+</html>
