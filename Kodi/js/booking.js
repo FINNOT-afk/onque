@@ -23,13 +23,11 @@ function updateDistricts() {
     const districtSelect = document.getElementById('district-select');
     const hospitalSelect = document.getElementById('hospital-select');
     
-    // Tozalash
     districtSelect.disabled = false;
     districtSelect.innerHTML = '<option value="" selected disabled>Yuklanmoqda...</option>';
     hospitalSelect.innerHTML = '<option value="" selected disabled>Avval tumanni tanlang</option>';
     hospitalSelect.disabled = true;
 
-    // Admin panel kiritgan settings/regions/VILOYAT/districts dan o'qiymiz
     database.ref('settings/regions/' + region + '/districts').once('value', (snapshot) => {
         districtSelect.innerHTML = '<option value="" selected disabled>Tumanni tanlang</option>';
         if (snapshot.exists()) {
@@ -52,7 +50,6 @@ function updateHospitals() {
     hospitalSelect.disabled = false;
     hospitalSelect.innerHTML = '<option value="" selected disabled>Yuklanmoqda...</option>';
 
-    // Admin panel kiritgan settings/regions/VILOYAT/hospitals/TUMAN dan o'qiymiz
     database.ref('settings/regions/' + region + '/hospitals/' + district).once('value', (snapshot) => {
         hospitalSelect.innerHTML = '<option value="" selected disabled>Klinikani tanlang</option>';
         if (snapshot.exists()) {
@@ -66,7 +63,7 @@ function updateHospitals() {
     });
 }
 
-// Bo'limlarni yuklash (Statik qolsa ham bo'ladi)
+// Bo'limlarni yuklash
 function updateDepartments() {
     const deptSelect = document.getElementById('department-select');
     deptSelect.disabled = false;
@@ -82,8 +79,8 @@ function toggleRelativeInput() {
     document.getElementById('relative-input-group').style.display = (type === 'relative') ? 'block' : 'none';
 }
 
-// 3. NAVBAT OLISH VA FIREBASEGA YUBORISH
-function generateQueue() {
+// 3. NAVBAT OLISH VA HAQIQIY TARTIB RAQAMNI ANIQLASH
+async function generateQueue() {
     const region = document.getElementById('region-select').value;
     const district = document.getElementById('district-select').value;
     const hospital = document.getElementById('hospital-select').value;
@@ -91,11 +88,9 @@ function generateQueue() {
     const patientType = document.getElementById('patient-type').value;
     const relativeName = document.getElementById('relative-name').value.trim();
     
-    // Foydalanuvchi ismini localStorage'dan olish (Ro'yxatdan o'tgandagi ismi)
     const userName = localStorage.getItem('userName') || "Bemor";
     const finalPatientName = (patientType === 'me') ? userName : relativeName;
 
-    // Tekshirish
     if (!region || !district || !hospital || !dept || (patientType === 'relative' && !relativeName)) {
         showError("Iltimos, barcha maydonlarni to'ldiring!");
         return;
@@ -105,54 +100,63 @@ function generateQueue() {
     submitBtn.disabled = true;
     submitBtn.innerText = "Yuborilmoqda...";
 
-    const patientId = "ID-" + Date.now(); 
-    const timeNow = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+    // TARTIB RAQAMNI ANIQLASH (Bo'lim bo'yicha)
+    // Manzil: queues/Viloyat/Tuman/Klinika/Bolim
+    const queueRef = database.ref(`queues/${region}/${district}/${hospital}/${dept}`);
+    
+    try {
+        const snapshot = await queueRef.once('value');
+        let nextNumber = 1;
+        if (snapshot.exists()) {
+            nextNumber = snapshot.numChildren() + 1; // Mavjud bemorlar soni + 1
+        }
 
-    const bookingData = {
-        id: patientId,
-        name: finalPatientName,
-        region: region,
-        district: district,
-        hospital: hospital,
-        department: dept,
-        time: timeNow,
-        status: "Kutilmoqda",
-        timestamp: firebase.database.ServerValue.TIMESTAMP
-    };
+        const patientId = "ID-" + Date.now(); 
+        const timeNow = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
 
-    // MUHIM: Shifokor ko'rishi uchun to'g'ri manzilga saqlaymiz
-    // Manzil: queues/Viloyat/Tuman/Klinika/BemorID
-    const path = `queues/${region}/${district}/${hospital}/${patientId}`;
+        const bookingData = {
+            id: patientId,
+            name: finalPatientName,
+            number: nextNumber, // Haqiqiy tartib raqami
+            region: region,
+            district: district,
+            hospital: hospital,
+            department: dept,
+            time: timeNow,
+            status: "Kutilmoqda",
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        };
 
-    database.ref(path).set(bookingData)
-    .then(() => {
-        showSuccess(patientId);
-    })
-    .catch((error) => {
+        // Bazaga saqlash
+        await queueRef.child(patientId).set(bookingData);
+        
+        // Muvaffaqiyatli natijani ko'rsatish
+        showSuccess(patientId, nextNumber);
+
+    } catch (error) {
         console.error("Firebase xatosi:", error);
         alert("Xatolik: Navbat saqlanmadi.");
         submitBtn.disabled = false;
         submitBtn.innerText = "Navbatga turish";
-    });
+    }
 }
 
 // 4. MUVAFFAQIYATLI NATIJA VA QR KOD
-function showSuccess(patientId) {
+function showSuccess(patientId, queueNumber) {
     document.getElementById('submit-btn').style.display = 'none';
     const resultDiv = document.getElementById('queue-result');
     resultDiv.style.display = 'block';
 
-    // Tasodifiy navbat raqami (Sizning kodingizdagidek)
-    const displayNum = Math.floor(Math.random() * 50) + 1;
-    document.getElementById('q-num').innerText = `#${displayNum}`;
+    // Haqiqiy navbat raqamini ekranga chiqarish
+    document.getElementById('q-num').innerText = `#${queueNumber}`;
 
-    // QR Kod generatsiya qilish
+    // QR Kod generatsiya qilish (Faqat shu bemor IDsi uchun)
     const qrContainer = document.getElementById('qrcode');
     qrContainer.innerHTML = ""; 
     
     try {
         new QRCode(qrContainer, {
-            text: patientId,
+            text: patientId, // QR kod bemorning ID raqamini saqlaydi (Skaner uchun)
             width: 150,
             height: 150,
             colorDark : "#1a73e8",
