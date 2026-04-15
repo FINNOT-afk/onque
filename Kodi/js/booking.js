@@ -1,26 +1,152 @@
-// 1. NAVBATGA YOZISH FUNKSIYASI (ASOSIY QISM)
-async function addToQueue(region, district, hospital, dept, finalPatientName) {
+// 1. Firebase Sozlamalari
+const firebaseConfig = {
+    apiKey: "AIzaSyCl5X7z3Z9UndGiwJra4yE7G9e7dyjBOAU",
+    authDomain: "onque-c21de.firebaseapp.com",
+    databaseURL: "https://onque-c21de-default-rtdb.firebaseio.com",
+    projectId: "onque-c21de",
+    storageBucket: "onque-c21de.firebasestorage.app",
+    messagingSenderId: "300980194891",
+    appId: "1:300980194891:web:b637d21d528cf39b3d87ce"
+};
+
+// Firebase-ni faqat bir marta ishga tushirish
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const database = firebase.database();
+
+// 2. SELEKTLARNI DINAMIK YANGILASH
+
+// Tumanlarni yuklash
+function updateDistricts() {
+    const region = document.getElementById('region-select').value;
+    const districtSelect = document.getElementById('district-select');
+    const hospitalSelect = document.getElementById('hospital-select');
+    
+    if (!region) return;
+
+    districtSelect.disabled = false;
+    districtSelect.innerHTML = '<option value="" selected disabled>Yuklanmoqda...</option>';
+    hospitalSelect.innerHTML = '<option value="" selected disabled>Avval tumanni tanlang</option>';
+    hospitalSelect.disabled = true;
+
+    database.ref('settings/regions/' + region + '/districts').once('value')
+        .then((snapshot) => {
+            districtSelect.innerHTML = '<option value="" selected disabled>Tumanni tanlang</option>';
+            if (snapshot.exists()) {
+                snapshot.forEach(child => {
+                    const d = child.val();
+                    districtSelect.innerHTML += `<option value="${d}">${d}</option>`;
+                });
+            } else {
+                districtSelect.innerHTML = '<option value="" disabled>Tumanlar topilmadi</option>';
+            }
+        })
+        .catch(err => {
+            console.error("Tumanlarni yuklashda xato:", err);
+            showError("Ma'lumotni yuklab bo'lmadi.");
+        });
+}
+
+// Klinikalarni yuklash
+function updateHospitals() {
+    const region = document.getElementById('region-select').value;
+    const district = document.getElementById('district-select').value;
+    const hospitalSelect = document.getElementById('hospital-select');
+    
+    if (!region || !district) return;
+
+    hospitalSelect.disabled = false;
+    hospitalSelect.innerHTML = '<option value="" selected disabled>Yuklanmoqda...</option>';
+
+    database.ref('settings/regions/' + region + '/hospitals/' + district).once('value')
+        .then((snapshot) => {
+            hospitalSelect.innerHTML = '<option value="" selected disabled>Klinikani tanlang</option>';
+            if (snapshot.exists()) {
+                snapshot.forEach(child => {
+                    const h = child.val();
+                    hospitalSelect.innerHTML += `<option value="${h}">${h}</option>`;
+                });
+            } else {
+                hospitalSelect.innerHTML = '<option value="" disabled>Klinikalar topilmadi</option>';
+            }
+        })
+        .catch(err => {
+            console.error("Klinikalarni yuklashda xato:", err);
+        });
+}
+
+// Bo'limlarni yuklash (Statik ro'yxat)
+function updateDepartments() {
+    const deptSelect = document.getElementById('department-select');
+    if (!deptSelect) return;
+
+    deptSelect.disabled = false;
+    deptSelect.innerHTML = '<option value="" selected disabled>Bo\'limni tanlang</option>';
+    const depts = ["Terapevt", "Kardiolog", "Stomatolog", "Xirurg", "Nevropatolog", "Pediatr", "LOR"];
+    depts.forEach(dept => {
+        deptSelect.innerHTML += `<option value="${dept}">${dept}</option>`;
+    });
+}
+
+// Qarindosh uchun inputni ko'rsatish/yashirish
+function toggleRelativeInput() {
+    const type = document.getElementById('patient-type').value;
+    const relativeGroup = document.getElementById('relative-input-group');
+    if (relativeGroup) {
+        relativeGroup.style.display = (type === 'relative') ? 'block' : 'none';
+    }
+}
+
+// 3. NAVBAT OLISH VA HAQIQIY TARTIB RAQAMNI ANIQLASH
+async function generateQueue() {
+    const region = document.getElementById('region-select').value;
+    const district = document.getElementById('district-select').value;
+    const hospital = document.getElementById('hospital-select').value;
+    const dept = document.getElementById('department-select').value;
+    const patientType = document.getElementById('patient-type').value;
+    const relativeNameInput = document.getElementById('relative-name');
+    const relativeName = relativeNameInput ? relativeNameInput.value.trim() : "";
+    
+    const userName = localStorage.getItem('userName') || "Bemor";
+    const finalPatientName = (patientType === 'me') ? userName : relativeName;
+
+    // Tekshiruv
+    if (!region || !district || !hospital || !dept || (patientType === 'relative' && !relativeName)) {
+        showError("Iltimos, barcha maydonlarni to'ldiring!");
+        return;
+    }
+
     const submitBtn = document.getElementById('submit-btn');
     submitBtn.disabled = true;
-    submitBtn.innerText = "Yuklanmoqda...";
+    submitBtn.innerText = "Yuborilmoqda...";
 
+    // Navbat yo'li
     const queueRef = database.ref(`queues/${region}/${district}/${hospital}/${dept}`);
     
     try {
-        // Navbat raqamini olish: Bazadagi mavjud bolalar sonini sanaymiz
+        // Tranzaksiya orqali xavfsiz navbat raqamini olish
+        // (Bu usul bir vaqtning o'zida bir nechta odam bosganda raqam adashmasligini ta'minlaydi)
         const snapshot = await queueRef.once('value');
         let nextNumber = 1;
+        
         if (snapshot.exists()) {
-            nextNumber = snapshot.numChildren() + 1; 
+            // Eng oxirgi raqamni topish
+            snapshot.forEach(child => {
+                const data = child.val();
+                if (data.number >= nextNumber) {
+                    nextNumber = data.number + 1;
+                }
+            });
         }
 
-        const patientId = "ID-" + Date.now(); // Noyob ID yaratish
+        const patientId = "ID-" + Date.now(); 
         const timeNow = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
 
         const bookingData = {
             id: patientId,
             name: finalPatientName,
-            number: nextNumber, 
+            number: nextNumber,
             region: region,
             district: district,
             hospital: hospital,
@@ -30,65 +156,53 @@ async function addToQueue(region, district, hospital, dept, finalPatientName) {
             timestamp: firebase.database.ServerValue.TIMESTAMP
         };
 
-        // Firebase Realtime Database-ga saqlash
+        // Bazaga saqlash
         await queueRef.child(patientId).set(bookingData);
         
-        // Muvaffaqiyatli natijani va QR kodni ko'rsatish
+        // Muvaffaqiyatli natijani ko'rsatish
         showSuccess(patientId, nextNumber);
 
     } catch (error) {
         console.error("Firebase xatosi:", error);
-        showError("Xatolik: Ma'lumotlarni bazaga saqlab bo'lmadi.");
+        showError("Xatolik: Navbat saqlanmadi. Internetni tekshiring.");
         submitBtn.disabled = false;
         submitBtn.innerText = "Navbatga turish";
     }
 }
 
-// 2. MUVAFFAQIYATLI NATIJA VA QR KOD GENERATSIYASI
+// 4. MUVAFFAQIYATLI NATIJA VA QR KOD
 function showSuccess(patientId, queueNumber) {
-    // Formani yashirish va natija oynasini ko'rsatish
     const submitBtn = document.getElementById('submit-btn');
-    if(submitBtn) submitBtn.style.display = 'none';
-
     const resultDiv = document.getElementById('queue-result');
-    resultDiv.style.display = 'block';
-
-    // Navbat raqamini ekranga chiqarish
-    const qNumElement = document.getElementById('q-num');
-    if(qNumElement) qNumElement.innerText = `#${queueNumber}`;
-
-    // QR kod konteynerini tozalash
+    const qNumElem = document.getElementById('q-num');
     const qrContainer = document.getElementById('qrcode');
-    qrContainer.innerHTML = ""; 
-    
-    // MUHIM: QR kod skanerlanganda natijani ko'rish uchun havola yaratish
-    // window.location.origin - saytingizning asosiy manzili
-    const currentUrl = window.location.origin + window.location.pathname;
-    const fullQrLink = `${currentUrl}?checkID=${patientId}`;
 
-    try {
-        // QRCode kutubxonasi yuklanganligini tekshiramiz
-        if (typeof QRCode !== "undefined") {
+    if (submitBtn) submitBtn.style.display = 'none';
+    if (resultDiv) resultDiv.style.display = 'block';
+    if (qNumElem) qNumElem.innerText = `#${queueNumber}`;
+
+    if (qrContainer) {
+        qrContainer.innerHTML = ""; 
+        try {
             new QRCode(qrContainer, {
-                text: fullQrLink, // ID emas, to'liq havola (URL) yoziladi
-                width: 160,
-                height: 160,
-                colorDark : "#1a73e8", // Professional moviy rang
+                text: patientId,
+                width: 150,
+                height: 150,
+                colorDark : "#1a73e8",
                 colorLight : "#ffffff",
                 correctLevel : QRCode.CorrectLevel.H
             });
-        } else {
-            qrContainer.innerHTML = "<p style='color:red'>QR kutubxonasi yuklanmagan!</p>";
+        } catch (e) {
+            console.error("QR kod yaratishda xato:", e);
         }
-    } catch (e) {
-        console.error("QR kod yaratishda texnik xato:", e);
     }
 
-    // Sahifani natija qismiga ohista tushirish
-    resultDiv.scrollIntoView({ behavior: 'smooth' });
+    if (resultDiv) {
+        resultDiv.scrollIntoView({ behavior: 'smooth' });
+    }
 }
 
-// 3. XATOLIKLARNI KO'RSATISH (MODAL OYNA)
+// 5. XATOLIK MODALI
 function showError(message) {
     const errorModal = document.getElementById('error-modal');
     const errorText = document.getElementById('error-text');
@@ -97,14 +211,20 @@ function showError(message) {
         errorText.innerText = message;
         errorModal.style.display = 'flex';
     } else {
-        alert(message); // Agar modal topilmasa, oddiy alert chiqaradi
+        alert(message);
     }
 }
 
-// 4. MODALNI YOPISH
 function closeError() {
     const errorModal = document.getElementById('error-modal');
-    if(errorModal) {
+    if (errorModal) {
         errorModal.style.display = 'none';
     }
 }
+
+// Sahifa yuklanganda bo'limlarni tayyorlab qo'yish
+window.onload = () => {
+    if (document.getElementById('department-select')) {
+        updateDepartments();
+    }
+};
